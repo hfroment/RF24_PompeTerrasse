@@ -39,8 +39,8 @@ const char chainePresentation[] = "Shaton Cuve verte";
 #if defined(CUVE_BLEUE)
 /** Broche du bus OneWire des sondes DS18B20. */
 static const uint8_t ds18b20Pin = A2;
-OneWire oneWire(ds18b20Pin);         // Setup a oneWire instance to communicate with any OneWire devices (not just Maxim/Dallas temperature ICs)
-DallasTemperature dsTemp(&oneWire);  // Pass the oneWire reference to Dallas Temperature.
+OneWire oneWire(ds18b20Pin);        // Setup a oneWire instance to communicate with any OneWire devices (not just Maxim/Dallas temperature ICs)
+DallasTemperature dsTemp(&oneWire); // Pass the oneWire reference to Dallas Temperature.
 // to hold device addresses - Exterieur, Pompe, Bassin
 /** Adresses des sondes DS18B20 (extérieur, pompe, bassin). */
 DeviceAddress temperatureAddresses[3];
@@ -52,7 +52,8 @@ bool hasTemperatureSensor = false;
 #endif
 
 /** Broches utilisées pour la pompe et les capteurs de niveau. */
-enum {
+enum
+{
   pinPompe = 6,      /**< Sortie de commande de la pompe. */
   PIN_CUVE_HAUT = 2, /**< Entrée du détecteur de niveau haut. */
   PIN_CUVE_BAS = 3,  /**< Entrée du détecteur de niveau bas. */
@@ -60,14 +61,18 @@ enum {
 
 #if defined(CUVE_BLEUE)
 /** Affiche une adresse OneWire au format hexadécimal sur le port série. */
-void printAdresse(const DeviceAddress &adresse) {
-  for (uint8_t i = 0; i < 8; i++) {
+void printAdresse(const DeviceAddress &adresse)
+{
+  for (uint8_t i = 0; i < 8; i++)
+  {
     Serial.print("0x");
-    if (adresse[i] < 0x10) {
+    if (adresse[i] < 0x10)
+    {
       Serial.print("0");
     }
     Serial.print(adresse[i], HEX);
-    if (i < 7) {
+    if (i < 7)
+    {
       Serial.print(", ");
     }
   }
@@ -87,21 +92,26 @@ bool forcagePompe = false;
  * @details Le niveau bas ou une cuve principale pleine arrête la pompe.
  * Le forçage manuel est prioritaire sur ces conditions d'arrêt.
  */
-void updatePumpState(bool cuveHaut, bool cuveBas, bool &pompeOn) {
-  bool pompeDesired = pompeOn;  // Conserve l'état précédent par défaut
+void updatePumpState(bool cuveHaut, bool cuveBas, bool &pompeOn)
+{
+  bool pompeDesired = pompeOn; // Conserve l'état précédent par défaut
 
-  if (cuveHaut && !cuvePrincipalePleine) {
-    pompeDesired = true;  // Allume si cuve haute pleine et cuve principale pas pleine
+  if (cuveHaut && !cuvePrincipalePleine)
+  {
+    pompeDesired = true; // Allume si cuve haute pleine et cuve principale pas pleine
   }
-  if (cuveBas || cuvePrincipalePleine) {
-    pompeDesired = false;  // Éteint si cuve basse vide ou cuve principale pleine
+  if (cuveBas || cuvePrincipalePleine)
+  {
+    pompeDesired = false; // Éteint si cuve basse vide ou cuve principale pleine
   }
-  if (forcagePompe) {
-    pompeDesired = true;  // Forçage toujours allume la pompe
+  if (forcagePompe)
+  {
+    pompeDesired = true; // Forçage toujours allume la pompe
   }
 
   // Applique le nouvel état
-  if (pompeDesired != pompeOn) {
+  if (pompeDesired != pompeOn)
+  {
     pompeOn = pompeDesired;
     digitalWrite(pinPompe, pompeOn ? HIGH : LOW);
   }
@@ -112,21 +122,27 @@ void updatePumpState(bool cuveHaut, bool cuveBas, bool &pompeOn) {
  * @details Configure les sondes DS18B20 pour CUVE_BLEUE et met la pompe à
  * l'arrêt au démarrage.
  */
-void setup() {
+void setup()
+{
   cuvePrincipalePleine = false;
 #if defined(CUVE_BLEUE)
   // Startup up the OneWire library
   dsTemp.begin();
   dsTemp.setResolution(12);
   numberOfTemp = dsTemp.getDeviceCount();
-  if (numberOfTemp > 0) {
+  if (numberOfTemp > 0)
+  {
     bool firstAddressFound = false;
-    for (int i = 0; i < numberOfTemp; i++) {
+    for (int i = 0; i < numberOfTemp; i++)
+    {
       DeviceAddress adresse;
-      if (!dsTemp.getAddress(adresse, i)) {
+      if (!dsTemp.getAddress(adresse, i))
+      {
         Serial.print("Unable to find address for DS18B20 #");
         Serial.println(i);
-      } else {
+      }
+      else
+      {
         Serial.print("Adresse du DS18B20 #");
         Serial.print(i);
         Serial.print(" = ");
@@ -136,21 +152,26 @@ void setup() {
       }
     }
     hasTemperatureSensor = firstAddressFound;
-    if (!hasTemperatureSensor) {
+    if (!hasTemperatureSensor)
+    {
       Serial.println("Aucun DS18B20 valide trouvé.");
     }
-  } else {
+  }
+  else
+  {
     Serial.println("Pas de DS18B20");
     hasTemperatureSensor = false;
   }
   // Température Exterieur, Pompe, Bassin
   const uint8_t adresses[3][8] = {
-    { 0x28, 0xFF, 0xB0, 0xf2, 0x92, 0x16, 0x05, 0x6f },  // Extérieur
-    { 0x28, 0xFF, 0xE7, 0x52, 0xC0, 0x17, 0x05, 0xF2 },  // Pompe
-    { 0x28, 0xFF, 0x7C, 0x05, 0xB3, 0x17, 0x01, 0x01 }   // Bassin
+      {0x28, 0xFF, 0xB0, 0xf2, 0x92, 0x16, 0x05, 0x6f}, // Extérieur
+      {0x28, 0xFF, 0xE7, 0x52, 0xC0, 0x17, 0x05, 0xF2}, // Pompe
+      {0x28, 0xFF, 0x7C, 0x05, 0xB3, 0x17, 0x01, 0x01}  // Bassin
   };
-  for (uint8_t i = 0; i < 3; i++) {
-    for (uint8_t j = 0; j < 8; j++) {
+  for (uint8_t i = 0; i < 3; i++)
+  {
+    for (uint8_t j = 0; j < 8; j++)
+    {
       temperatureAddresses[i][j] = adresses[i][j];
     }
   }
@@ -161,14 +182,16 @@ void setup() {
   pinMode(pinPompe, OUTPUT);
   digitalWrite(pinPompe, LOW);
 #if defined(CUVE_BLEUE)
-  if (hasTemperatureSensor) {
+  if (hasTemperatureSensor)
+  {
     dsTemp.begin();
     // requestTemperatures() will not block current thread
     dsTemp.setWaitForConversion(false);
   }
 #endif
   Serial.begin(115200);
-  while (!Serial) {
+  while (!Serial)
+  {
     // some boards need this because of native USB capability
   }
 
@@ -179,15 +202,16 @@ void setup() {
 }
 
 /** Identifiants des enfants présentés à la passerelle MySensors. */
-enum {
-  CHILD_ID_TEMP_EXTERIEUR,         /**< Température extérieure (CUVE_BLEUE). */
-  CHILD_ID_TEMP_POMPE,             /**< Température de la pompe (CUVE_BLEUE). */
-  CHILD_ID_TEMP_BASSIN,            /**< Température du bassin (CUVE_BLEUE). */
-  CHILD_ID_CUVE_HAUT,              /**< État du détecteur de niveau haut. */
-  CHILD_ID_CUVE_BAS,               /**< État du détecteur de niveau bas. */
-  CHILD_ID_POMPE,                  /**< État de la pompe. */
-  CHILD_ID_CUVE_PRINCIPALE_PLEINE, /**< État de la cuve principale pleine. */
-  CHILD_ID_FORCAGE_POMPE,          /**< État du forçage manuel de la pompe. */
+enum
+{
+  CHILD_ID_TEMP_EXTERIEUR,           /**< Température extérieure (CUVE_BLEUE). */
+  CHILD_ID_TEMP_POMPE,               /**< Température de la pompe (CUVE_BLEUE). */
+  CHILD_ID_TEMP_BASSIN,              /**< Température du bassin (CUVE_BLEUE). */
+  CHILD_ID_CUVE_HAUT,                /**< État du détecteur de niveau haut. */
+  CHILD_ID_CUVE_BAS,                 /**< État du détecteur de niveau bas. */
+  CHILD_ID_POMPE,                    /**< État de la pompe. */
+  CHILD_ID_CUVE_PRINCIPALE_PLEINE,   /**< État de la cuve principale pleine. */
+  CHILD_ID_FORCAGE_POMPE,            /**< État du forçage manuel de la pompe. */
   CHILD_ID_CUVE_PRINCIPALE_PLEINE_LU /**< État local de la cuve principale pleine. */
 };
 
@@ -199,16 +223,14 @@ static const uint8_t cycleCountSize = 6 * (60000 / cycleMs);
 #if defined(CUVE_BLEUE)
 /** Messages MySensors transportant les trois températures DS18B20. */
 MyMessage temperatureMsg[3] = {
-  MyMessage(CHILD_ID_TEMP_EXTERIEUR, V_TEMP),
-  MyMessage(CHILD_ID_TEMP_POMPE, V_TEMP),
-  MyMessage(CHILD_ID_TEMP_BASSIN, V_TEMP)
-};
+    MyMessage(CHILD_ID_TEMP_EXTERIEUR, V_TEMP),
+    MyMessage(CHILD_ID_TEMP_POMPE, V_TEMP),
+    MyMessage(CHILD_ID_TEMP_BASSIN, V_TEMP)};
 /** Moyennes temporelles des trois températures de la cuve bleue. */
 DataAverage temperatureAverage[3] = {
-  DataAverage(cycleCountSize),
-  DataAverage(cycleCountSize),
-  DataAverage(cycleCountSize)
-};
+    DataAverage(cycleCountSize),
+    DataAverage(cycleCountSize),
+    DataAverage(cycleCountSize)};
 /** Dernières températures brutes lues pour les trois sondes. */
 float temperatures[3];
 #endif
@@ -230,17 +252,20 @@ MyMessage cuvePrincipalePleineLuMsg(CHILD_ID_CUVE_PRINCIPALE_PLEINE_LU, V_STATUS
  * @details En CUVE_BLEUE, publie également les premières mesures valides
  * des sondes DS18B20.
  */
-void presentation() {
+void presentation()
+{
   Serial.println(chainePresentation);
   // Send the sketch version information to the gateway and Controller
   sendSketchInfo(chainePresentation, "1.0");
 
   // Register all sensors to gateway (they will be created as child devices)
 #if defined(CUVE_BLEUE)
-  const char *tempNames[] = { "Extérieur", "Pompe", "Bassin" };
-  for (uint8_t i = 0; i < 3; i++) {
+  const char *tempNames[] = {"Extérieur", "Pompe", "Bassin"};
+  for (uint8_t i = 0; i < 3; i++)
+  {
     present(CHILD_ID_TEMP_EXTERIEUR + i, S_TEMP, tempNames[i]);
-    if (processTemperature(i)) {
+    if (processTemperature(i))
+    {
       send(temperatureMsg[i].set(temperatures[i], 1));
     }
   }
@@ -262,12 +287,15 @@ void presentation() {
  * @return true si la mesure est valide et a été ajoutée à la moyenne,
  *         false si l'indice est invalide ou si la lecture a échoué.
  */
-bool processTemperature(uint8_t sensorIndex) {
+bool processTemperature(uint8_t sensorIndex)
+{
   bool retVal = false;
 
-  if (sensorIndex < 3) {
+  if (sensorIndex < 3)
+  {
     float temp = dsTemp.getTempC(temperatureAddresses[sensorIndex]);
-    if (!isnan(temp) && (temp > -127.0) && (temp < 80.0)) {
+    if (!isnan(temp) && (temp > -127.0) && (temp < 80.0))
+    {
       temperatures[sensorIndex] = temp;
       temperatureAverage[sensorIndex].addSample(temp);
       Serial.print("T[");
@@ -275,7 +303,9 @@ bool processTemperature(uint8_t sensorIndex) {
       Serial.print("] : ");
       Serial.println(temp);
       retVal = true;
-    } else {
+    }
+    else
+    {
       Serial.print("Erreur T[");
       Serial.print(sensorIndex);
       Serial.print("] : ");
@@ -289,7 +319,8 @@ bool processTemperature(uint8_t sensorIndex) {
 #endif
 
 /** États du cycle de mesure et d'attente. */
-enum Etat {
+enum Etat
+{
   /** Lance la demande de température des sondes. */
   FIRST_STAGE,
   /** Attend la fin du délai de conversion des sondes. */
@@ -305,7 +336,8 @@ enum Etat {
  * @details Alterne les phases de démarrage des mesures, de lecture et d'attente,
  * puis transmet périodiquement l'état du nœud et traite les paquets reçus.
  */
-void loop() {
+void loop()
+{
   /** Délai laissé aux sondes avant lecture, en millisecondes. */
   static const long preReadMs = 1000;
   /** Indique les premiers relevés depuis le démarrage. */
@@ -319,37 +351,42 @@ void loop() {
 
   unsigned long tempsActuel = millis();
 
-  switch (etatActuel) {
-    case FIRST_STAGE:
-      firstStage();
-      tempsPrecedent = tempsActuel;  // On note l'heure de début d'attente
-      etatActuel = ATTENTE_FIRST_STAGE;
-      break;
+  switch (etatActuel)
+  {
+  case FIRST_STAGE:
+    firstStage();
+    tempsPrecedent = tempsActuel; // On note l'heure de début d'attente
+    etatActuel = ATTENTE_FIRST_STAGE;
+    break;
 
-    case ATTENTE_FIRST_STAGE:
-      if (tempsActuel - tempsPrecedent >= preReadMs) {  // On attend 1 seconde avant de passer à la deuxième étape
-        etatActuel = SECOND_STAGE;
-      }
-      break;
+  case ATTENTE_FIRST_STAGE:
+    if (tempsActuel - tempsPrecedent >= preReadMs)
+    { // On attend 1 seconde avant de passer à la deuxième étape
+      etatActuel = SECOND_STAGE;
+    }
+    break;
 
-    case SECOND_STAGE:
-      cycleCount++;
-      if (cycleCount >= cycleCountSize) {
-        cycleCount = 0;
-      }
-      secondStage(startup || (cycleCount == 0));
-      if (startup) {
-        startup = false;
-      }
-      tempsPrecedent = tempsActuel;  // On réinitialise le chrono
-      etatActuel = ATTENTE_SECOND_STAGE;
-      break;
+  case SECOND_STAGE:
+    cycleCount++;
+    if (cycleCount >= cycleCountSize)
+    {
+      cycleCount = 0;
+    }
+    secondStage(startup || (cycleCount == 0));
+    if (startup)
+    {
+      startup = false;
+    }
+    tempsPrecedent = tempsActuel; // On réinitialise le chrono
+    etatActuel = ATTENTE_SECOND_STAGE;
+    break;
 
-    case ATTENTE_SECOND_STAGE:
-      if (tempsActuel - tempsPrecedent >= cycleMs - preReadMs) {
-        etatActuel = FIRST_STAGE;  // On recommence le cycle
-      }
-      break;
+  case ATTENTE_SECOND_STAGE:
+    if (tempsActuel - tempsPrecedent >= cycleMs - preReadMs)
+    {
+      etatActuel = FIRST_STAGE; // On recommence le cycle
+    }
+    break;
   }
 
   loopMyRF24Mesh();
@@ -360,10 +397,12 @@ void loop() {
  * @details Demande une conversion de température aux sondes DS18B20, pour
  * CUVE_BLEUE uniquement.
  */
-void firstStage() {
+void firstStage()
+{
   // Serial.println("First stage");
 #if defined(CUVE_BLEUE)
-  if (hasTemperatureSensor) {
+  if (hasTemperatureSensor)
+  {
     dsTemp.requestTemperatures();
   }
 #endif
@@ -375,11 +414,14 @@ void firstStage() {
  * @details Lit les sondes OneWire et les niveaux de cuve, applique la logique de
  * pompe, puis publie les changements ou les relevés demandés.
  */
-void secondStage(bool sendValues) {
+void secondStage(bool sendValues)
+{
   // Serial.println("Second stage");
 #if defined(CUVE_BLEUE)
-  if (hasTemperatureSensor) {
-    for (uint8_t i = 0; i < 3; i++) {
+  if (hasTemperatureSensor)
+  {
+    for (uint8_t i = 0; i < 3; i++)
+    {
       processTemperature(i);
     }
   }
@@ -398,18 +440,21 @@ void secondStage(bool sendValues) {
   /** État demandé courant de la pompe avant application. */
   bool pompeOn = pompeOnMemo;
 
-  if (cuvePleineMemo != cuveHaut) {
+  if (cuvePleineMemo != cuveHaut)
+  {
     cuvePleineMemo = cuveHaut;
     send(cuveHautMsg.set(cuveHaut, 0));
   }
-  if (cuveVideMemo != cuveBas) {
+  if (cuveVideMemo != cuveBas)
+  {
     cuveVideMemo = cuveBas;
     send(cuveBasMsg.set(cuveBas, 0));
   }
 
   updatePumpState(cuveHaut, cuveBas, pompeOn);
 
-  if (pompeOn != pompeOnMemo) {
+  if (pompeOn != pompeOnMemo)
+  {
     pompeOnMemo = pompeOn;
     send(pompeMsg.set(pompeOn, 0));
   }
@@ -426,10 +471,13 @@ void secondStage(bool sendValues) {
   Serial.println(pompeOn);
 #endif
 
-  if (sendValues) {
+  if (sendValues)
+  {
 #if defined(CUVE_BLEUE)
-    for (uint8_t i = 0; i < 3; i++) {
-      if (temperatureAverage[i].sampleCount() > cycleCountSize / 2) {
+    for (uint8_t i = 0; i < 3; i++)
+    {
+      if (temperatureAverage[i].sampleCount() > cycleCountSize / 2)
+      {
         send(temperatureMsg[i].set(temperatureAverage[i].average(), 1));
       }
     }
@@ -448,30 +496,41 @@ void secondStage(bool sendValues) {
  * @details Seuls les messages V_STATUS destinés au forçage de la pompe ou à
  * l'état « cuve principale pleine » modifient l'état local.
  */
-void receive(const MyMessage &message) {
+void receive(const MyMessage &message)
+{
   // We only expect one type of message from controller. But we better check anyway.
-  if (message.getType() == V_STATUS) {
-    Serial.println(message.getSensor());
-    switch (message.getSensor()) {
-      default:
-      case CHILD_ID_CUVE_HAUT:
-      case CHILD_ID_CUVE_BAS:
-      case CHILD_ID_POMPE:
-        break;
-      case CHILD_ID_CUVE_PRINCIPALE_PLEINE:
-        cuvePrincipalePleine = message.getBool();
+  /*
+  Serial.print("message reçu, type = ");
+  Serial.print(message.getType());
+  Serial.print(", sensor = ");
+  Serial.print(message.getSensor());
+  Serial.print(", value = ");
+  Serial.println(message.getBool());
+  */
+  if (message.getType() == V_STATUS)
+  {
+    //Serial.println(message.getSensor());
+    switch (message.getSensor())
+    {
+    default:
+    case CHILD_ID_CUVE_HAUT:
+    case CHILD_ID_CUVE_BAS:
+    case CHILD_ID_POMPE:
+      break;
+    case CHILD_ID_CUVE_PRINCIPALE_PLEINE:
+      cuvePrincipalePleine = message.getBool();
 #ifdef MY_DEBUG
-        Serial.print("cuvePrincipalePleine = ");
-        Serial.print(cuvePrincipalePleine);
+      Serial.print("cuvePrincipalePleine = ");
+      Serial.print(cuvePrincipalePleine);
 #endif
-        break;
-      case CHILD_ID_FORCAGE_POMPE:
-        forcagePompe = message.getBool();
+      break;
+    case CHILD_ID_FORCAGE_POMPE:
+      forcagePompe = message.getBool();
 #ifdef MY_DEBUG
-        Serial.print("forcagePompe = ");
-        Serial.print(forcagePompe);
+      Serial.print("forcagePompe = ");
+      Serial.print(forcagePompe);
 #endif
-        break;
+      break;
     }
   }
 }
