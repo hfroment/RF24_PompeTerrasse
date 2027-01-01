@@ -19,15 +19,15 @@
 
 // Enable debug prints to serial monitor
 // #define MY_DEBUG
-// #define CUVE_BLEUE
+//#define CUVE_BLEUE
 #define CUVE_VERTE
 
 #if defined(CUVE_BLEUE)
 #define nodeID 4
-const char chainePresentation[] = "Shaton Cuve bleue";
+#define chainePresentation F("Shaton Cuve bleue")
 #elif defined(CUVE_VERTE)
 #define nodeID 6
-const char chainePresentation[] = "Shaton Cuve verte";
+#define chainePresentation F("Shaton Cuve verte")
 #else
 #error "CUVE_BLEUE or CUVE_VERTE must be defined"
 #endif
@@ -65,15 +65,15 @@ void printAdresse(const DeviceAddress &adresse)
 {
   for (uint8_t i = 0; i < 8; i++)
   {
-    Serial.print("0x");
+    Serial.print(F("0x"));
     if (adresse[i] < 0x10)
     {
-      Serial.print("0");
+      Serial.print(F("0"));
     }
     Serial.print(adresse[i], HEX);
     if (i < 7)
     {
-      Serial.print(", ");
+      Serial.print(F(", "));
     }
   }
 }
@@ -138,28 +138,28 @@ void setup()
       DeviceAddress adresse;
       if (!dsTemp.getAddress(adresse, i))
       {
-        Serial.print("Unable to find address for DS18B20 #");
+        Serial.print(F("Unable to find address for DS18B20 #"));
         Serial.println(i);
       }
       else
       {
-        Serial.print("Adresse du DS18B20 #");
+        Serial.print(F("Adresse du DS18B20 #"));
         Serial.print(i);
-        Serial.print(" = ");
+        Serial.print(F(" = "));
         printAdresse(adresse);
-        Serial.println("");
+        Serial.println();
         firstAddressFound = true;
       }
     }
     hasTemperatureSensor = firstAddressFound;
     if (!hasTemperatureSensor)
     {
-      Serial.println("Aucun DS18B20 valide trouvé.");
+      Serial.println(F("Aucun DS18B20 valide trouvé."));
     }
   }
   else
   {
-    Serial.println("Pas de DS18B20");
+    Serial.println(F("Pas de DS18B20"));
     hasTemperatureSensor = false;
   }
   // Température Exterieur, Pompe, Bassin
@@ -256,11 +256,11 @@ void presentation()
 {
   Serial.println(chainePresentation);
   // Send the sketch version information to the gateway and Controller
-  sendSketchInfo(chainePresentation, "1.0");
+  sendSketchInfo(chainePresentation, F("1.0"));
 
   // Register all sensors to gateway (they will be created as child devices)
 #if defined(CUVE_BLEUE)
-  const char *tempNames[] = {"Extérieur", "Pompe", "Bassin"};
+  const __FlashStringHelper *tempNames[] = {F("Extérieur"), F("Pompe"), F("Bassin")};
   for (uint8_t i = 0; i < 3; i++)
   {
     present(CHILD_ID_TEMP_EXTERIEUR + i, S_TEMP, tempNames[i]);
@@ -270,12 +270,12 @@ void presentation()
     }
   }
 #endif
-  present(CHILD_ID_POMPE, S_BINARY, "Pompe");
-  present(CHILD_ID_CUVE_HAUT, S_BINARY, "Plein cuve");
-  present(CHILD_ID_CUVE_BAS, S_BINARY, "Vide cuve");
-  present(CHILD_ID_CUVE_PRINCIPALE_PLEINE, S_BINARY, "Plein cuve Principale");
-  present(CHILD_ID_FORCAGE_POMPE, S_BINARY, "Forcage pompe");
-  present(CHILD_ID_CUVE_PRINCIPALE_PLEINE_LU, S_BINARY, "Plein cuve Principale (Lu)");
+  present(CHILD_ID_POMPE, S_BINARY, F("Pompe"));
+  present(CHILD_ID_CUVE_HAUT, S_BINARY, F("Plein cuve"));
+  present(CHILD_ID_CUVE_BAS, S_BINARY, F("Vide cuve"));
+  present(CHILD_ID_CUVE_PRINCIPALE_PLEINE, S_BINARY, F("Plein cuve Principale"));
+  present(CHILD_ID_FORCAGE_POMPE, S_BINARY, F("Forcage pompe"));
+  present(CHILD_ID_CUVE_PRINCIPALE_PLEINE_LU, S_BINARY, F("Plein cuve Principale (Lu)"));
   // Pour avoir le message en mqtt, on envoie l'état lu de la cuve principale pleine
   send(cuvePrincipalePleineLuMsg.set(false, 0));
 }
@@ -298,17 +298,17 @@ bool processTemperature(uint8_t sensorIndex)
     {
       temperatures[sensorIndex] = temp;
       temperatureAverage[sensorIndex].addSample(temp);
-      Serial.print("T[");
+      Serial.print(F("T["));
       Serial.print(sensorIndex);
-      Serial.print("] : ");
+      Serial.print(F("] : "));
       Serial.println(temp);
       retVal = true;
     }
     else
     {
-      Serial.print("Erreur T[");
+      Serial.print(F("Erreur T["));
       Serial.print(sensorIndex);
-      Serial.print("] : ");
+      Serial.print(F("] : "));
       Serial.println(temp);
       retVal = false;
     }
@@ -399,7 +399,7 @@ void loop()
  */
 void firstStage()
 {
-  // Serial.println("First stage");
+  // Serial.println(F("First stage"));
 #if defined(CUVE_BLEUE)
   if (hasTemperatureSensor)
   {
@@ -416,7 +416,7 @@ void firstStage()
  */
 void secondStage(bool sendValues)
 {
-  // Serial.println("Second stage");
+  // Serial.println(F("Second stage"));
 #if defined(CUVE_BLEUE)
   if (hasTemperatureSensor)
   {
@@ -459,15 +459,15 @@ void secondStage(bool sendValues)
     send(pompeMsg.set(pompeOn, 0));
   }
 #ifdef MY_DEBUG
-  Serial.print("Haut: lu = ");
+  Serial.print(F("Haut: lu = "));
   Serial.print(digitalRead(PIN_CUVE_HAUT));
-  Serial.print(", plein = ");
+  Serial.print(F(", plein = "));
   Serial.println(cuveHaut);
-  Serial.print("Bas: lu = ");
+  Serial.print(F("Bas: lu = "));
   Serial.print(digitalRead(PIN_CUVE_BAS));
-  Serial.print(", vide = ");
+  Serial.print(F(", vide = "));
   Serial.println(cuveBas);
-  Serial.print("Pompe: ");
+  Serial.print(F("Pompe: "));
   Serial.println(pompeOn);
 #endif
 
@@ -500,11 +500,11 @@ void receive(const MyMessage &message)
 {
   // We only expect one type of message from controller. But we better check anyway.
   /*
-  Serial.print("message reçu, type = ");
+  Serial.print(F("message reçu, type = "));
   Serial.print(message.getType());
-  Serial.print(", sensor = ");
+  Serial.print(F(", sensor = "));
   Serial.print(message.getSensor());
-  Serial.print(", value = ");
+  Serial.print(F(", value = "));
   Serial.println(message.getBool());
   */
   if (message.getType() == V_STATUS)
@@ -520,14 +520,14 @@ void receive(const MyMessage &message)
     case CHILD_ID_CUVE_PRINCIPALE_PLEINE:
       cuvePrincipalePleine = message.getBool();
 #ifdef MY_DEBUG
-      Serial.print("cuvePrincipalePleine = ");
+      Serial.print(F("cuvePrincipalePleine = "));
       Serial.print(cuvePrincipalePleine);
 #endif
       break;
     case CHILD_ID_FORCAGE_POMPE:
       forcagePompe = message.getBool();
 #ifdef MY_DEBUG
-      Serial.print("forcagePompe = ");
+      Serial.print(F("forcagePompe = "));
       Serial.print(forcagePompe);
 #endif
       break;
